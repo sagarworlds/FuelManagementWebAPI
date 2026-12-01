@@ -1,0 +1,57 @@
+# Builds the solution and runs the NUnit tests for every pull request and every push to master,
+# so a change that breaks either is caught before it is merged or deployed.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same branch or pull request makes the older run pointless.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    # .NET Framework 4.8 and the ASP.NET web project targets need Windows with Visual Studio's MSBuild.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Set up NuGet
+        uses: nuget/setup-nuget@v4
+
+      # packages.config projects restore into the git-ignored packages folder.
+      - name: Restore NuGet packages
+        run: nuget restore FuelManagementWebAPI.sln
+
+      - name: Build
+        run: msbuild FuelManagementWebAPI.sln /p:Configuration=Release /m /nologo /verbosity:minimal
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          $vstest = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find "**\TestPlatform\vstest.console.exe" | Select-Object -First 1
+          if (-not $vstest) { throw "vstest.console.exe was not found on the runner." }
+          # The NUnit adapter is copied next to the test assembly by its NuGet package.
+          & $vstest WebAPI.Tests\bin\Release\WebAPI.Tests.dll /TestAdapterPath:WebAPI.Tests\bin\Release /Logger:trx /ResultsDirectory:TestResults
+          exit $LASTEXITCODE
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: ignore

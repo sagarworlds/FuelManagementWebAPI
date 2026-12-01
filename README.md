@@ -1,5 +1,6 @@
 # Fuel Management Web API
 
+[![CI](https://github.com/sagarworlds/FuelManagementWebAPI/actions/workflows/ci.yml/badge.svg)](https://github.com/sagarworlds/FuelManagementWebAPI/actions/workflows/ci.yml)
 [![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet-framework/net48)
 [![ASP.NET Web API](https://img.shields.io/badge/ASP.NET%20Web%20API-5.2.9-512BD4.svg)](https://learn.microsoft.com/aspnet/web-api/)
 [![SQLite](https://img.shields.io/badge/SQLite-1.0.119-003B57.svg?logo=sqlite)](https://system.data.sqlite.org/)
@@ -248,6 +249,8 @@ msbuild FuelManagementWebAPI.sln /p:Configuration=Debug
 vstest.console WebAPI.Tests\bin\Debug\WebAPI.Tests.dll /TestAdapterPath:WebAPI.Tests\bin\Debug
 ```
 
+**Continuous integration:** GitHub Actions (`.github/workflows/ci.yml`) runs the same restore, build and tests in Release mode on Windows for every pull request and every push to `master`. The test results are attached to each run as a `test-results` artifact.
+
 ## Deployment
 
 1. **Publish.** In Visual Studio, right-click **WebAPI**, choose **Publish** and use the **FolderProfile** profile. It publishes to `WebAPI\bin\Release\Publish` and excludes `App_Data`.
@@ -273,6 +276,7 @@ These changes affect existing installations and clients:
 
 ```text
 FuelManagementWebAPI/
+├── .github/workflows/ci.yml       CI: build and test on every pull request
 ├── FuelManagementWebAPI.sln
 ├── WebAPI/
 │   ├── App_Data/                  SQLite database (created at runtime; git-ignored)
