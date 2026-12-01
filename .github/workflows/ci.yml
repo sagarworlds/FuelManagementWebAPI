@@ -36,6 +36,15 @@ jobs:
       - name: Restore NuGet packages
         run: nuget restore FuelManagementWebAPI.sln
 
+      - name: Diagnose restored SQLite package (temporary)
+        shell: pwsh
+        run: |
+          nuget help | Select-Object -First 1
+          Get-ChildItem packages | Select-Object -ExpandProperty Name
+          Get-ChildItem -Recurse packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119 | Select-Object -ExpandProperty FullName
+          Test-Path packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119\build\net46\Stub.System.Data.SQLite.Core.NetFramework.targets
+          Get-ChildItem -Recurse packages\NUnit3TestAdapter.3.17.0\build | Select-Object -ExpandProperty FullName
+
       - name: Build
         run: msbuild FuelManagementWebAPI.sln /p:Configuration=Release /m /nologo /verbosity:minimal
 
